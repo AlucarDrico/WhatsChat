@@ -24,39 +24,17 @@
   
   <script>
     // Cole SUA configuração do Firebase aqui abaixo:
-    const firebaseConfig = {
-      apiKey: "SEU_API_KEY",
-      authDomain: "SEU_PROJECT_ID.firebaseapp.com",
-      databaseURL: "https://SEU_PROJECT_ID-default-rtdb.firebaseio.com",
-      projectId: "SEU_PROJECT_ID",
-      storageBucket: "SEU_PROJECT_ID.appspot.com",
-      messagingSenderId: "SEU_SENDER_ID",
-      appId: "SEU_APP_ID"
-    };
-    firebase.initializeApp(firebaseConfig);
-  </script>
-  <script src="script.js"></script>
-  <!-- 1. Scripts base do Firebase (CDN) -->
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+   const firebaseConfig = {
+  apiKey: "AIzaSyDYHV36lT3JE2F-RWgDs6ZrCsxVR2fCo0M",
+  authDomain: "projetowattschat.firebaseapp.com",
+  projectId: "projetowattschat",
+  storageBucket: "projetowattschat.firebasestorage.app",
+  messagingSenderId: "671287554959",
+  appId: "1:671287554959:web:6cd0cb97e8fd28634811fa"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
   
-  <!-- 2. AQUI ENTRA O SEU CÓDIGO DO FIREBASE: -->
-  <script>
-    const firebaseConfig = {
-      apiKey: "SUA_API_KEY_AQUI",
-      authDomain: "SEU_PROJETO.firebaseapp.com",
-      databaseURL: "https://SEU_PROJETO-default-rtdb.firebaseio.com",
-      projectId: "SEU_PROJETO",
-      storageBucket: "SEU_PROJETO.appspot.com",
-      messagingSenderId: "SEU_SENDER_ID",
-      appId: "SEU_APP_ID"
-    };
-
-    // Inicializa o Firebase
-    firebase.initializeApp(firebaseConfig);
-  </script>
-
-  <!-- 3. Seu script com a lógica do chat -->
-  <script src="script.js"></script>
 </body>
 </html>
