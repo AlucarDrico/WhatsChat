@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Chat em Tempo Real</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyDYHV36lT3JE2F-RWgDs6ZrCsxVR2fCo0M",
+    authDomain: "projetowattschat.firebaseapp.com",
+    projectId: "projetowattschat",
+    storageBucket: "projetowattschat.firebasestorage.app",
+    messagingSenderId: "671287554959",
+    appId: "1:671287554959:web:6cd0cb97e8fd28634811fa"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+</script>
+  <div class="chat-container">
+    <h2><img src="icone.png" width="30"> Meu Chat</h2>
+    <div id="mensagens" class="chat-box"></div>
+    
+    <div class="input-box">
+      <input type="text" id="nome" placeholder="Seu nome...">
+      <input type="text" id="texto" placeholder="Digite uma mensagem...">
+      <button id="btnEnviar">Enviar</button>
+    </div>
+  </div>
+
+  <!-- Scripts do Firebase (CDN) -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+  
+  <script>
+    // Cole SUA configuração do Firebase aqui abaixo:
+    const firebaseConfig = {
+      apiKey: "SEU_API_KEY",
+      authDomain: "SEU_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://SEU_PROJECT_ID-default-rtdb.firebaseio.com",
+      projectId: "SEU_PROJECT_ID",
+      storageBucket: "SEU_PROJECT_ID.appspot.com",
+      messagingSenderId: "SEU_SENDER_ID",
+      appId: "SEU_APP_ID"
+    };
+    firebase.initializeApp(firebaseConfig);
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>
