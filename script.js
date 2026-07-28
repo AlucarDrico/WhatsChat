@@ -1,8 +1,4 @@
-// 1. CONECTAR COM O FIREBASE /* Título da etapa de inicialização */
-// coloque a sua chave de projeto aqui /* Local reservado para o objeto firebaseConfig com credenciais */
-
-
-// Objeto hipotético de configuração do Firebase (deve ser preenchido com os dados do console do Firebase)
+// 1. CONFIGURAÇÃO E INICIALIZAÇÃO DO FIREBASE
 const firebaseConfig = {
   apiKey: "AIzaSyDYHV36lT3JE2F-RWgDs6ZrCsxVR2fCo0M",
   authDomain: "projetowattschat.firebaseapp.com",
@@ -10,78 +6,131 @@ const firebaseConfig = {
   storageBucket: "projetowattschat.firebasestorage.app",
   messagingSenderId: "671287554959",
   appId: "1:671287554959:web:6cd0cb97e8fd28634811fa"
-}; /* Fim do objeto de configuração */
+};
 
+firebase.initializeApp(firebaseConfig);
 
-// Inicializa o Firebase /* Comentário de inicialização */
-firebase.initializeApp(firebaseConfig); /* Executa a função do SDK que conecta a aplicação às chaves do projeto */
+const db = firebase.firestore();
+const auth = firebase.auth();
 
+// 2. SELEÇÃO DE ELEMENTOS DA TELA
+const authContainer = document.getElementById('auth-container');
+const chatContainer = document.getElementById('chat-container');
+const emailInput = document.getElementById('auth-email');
+const passwordInput = document.getElementById('auth-password');
+const loginBtn = document.getElementById('login-btn');
+const registerBtn = document.getElementById('register-btn');
+const logoutBtn = document.getElementById('logout-btn');
+const authError = document.getElementById('auth-error');
 
-// ⚠️ CONECTA AO FIRESTORE (substituiu a linha firebase.database()) /* Comentário referente à API do Cloud Firestore */
-const db = firebase.firestore(); /* Obtém a instância do banco de dados Firestore e armazena na variável 'db' */
+const campoTexto = document.getElementById('message');
+const btnEnviar = document.getElementById('send-btn');
+const caixaMensagens = document.getElementById('chat-box');
+const emojiBtns = document.querySelectorAll('.emoji-btn');
 
+let usuarioAtual = null;
 
-// 2. SELECIONA OS ELEMENTOS DA TELA /* Título da etapa de captura de elementos DOM */
-const campoNome = document.getElementById('username'); /* Busca e armazena o input do nome do usuário */
-const campoTexto = document.getElementById('message'); /* Busca e armazena o input de mensagem */
-const btnEnviar = document.getElementById('send-btn'); /* Busca e armazena o botão de envio */
-const caixaMensagens = document.getElementById('chat-box'); /* Busca e armazena a div que exibirá as mensagens */
+// 3. CONTROLE DE AUTENTICAÇÃO (LOGIN / CADASTRO)
+auth.onAuthStateChanged((user) => {
+  if (user) {
+    // Usuário autenticado: oculta tela de login e mostra o chat
+    usuarioAtual = user;
+    authContainer.style.display = 'none';
+    chatContainer.style.display = 'block';
+    carregarMensagens();
+  } else {
+    // Usuário deslogado: mostra tela de login e oculta o chat
+    usuarioAtual = null;
+    authContainer.style.display = 'block';
+    chatContainer.style.display = 'none';
+    caixaMensagens.innerHTML = '';
+  }
+});
 
+// Ação de Entrar
+loginBtn.addEventListener('click', () => {
+  const email = emailInput.value.trim();
+  const senha = passwordInput.value.trim();
 
-// 3. FUNÇÃO PARA ENVIAR MENSAGEM AO FIRESTORE /* Título do bloco funcional de envio */
-function enviarMensagem() { /* Declara a função responsável pelo processamento e salvamento da mensagem */
-  const nome = campoNome.value.trim(); /* Obtém o texto do campo de nome e remove espaços em branco das pontas */
-  const texto = campoTexto.value.trim(); /* Obtém o texto do campo de mensagem e remove espaços das pontas */
+  auth.signInWithEmailAndPassword(email, senha)
+    .catch((error) => {
+      authError.textContent = "Erro ao entrar: " + error.message;
+    });
+});
 
+// Ação de Cadastrar
+registerBtn.addEventListener('click', () => {
+  const email = emailInput.value.trim();
+  const senha = passwordInput.value.trim();
 
-  if (nome === '' || texto === '') { /* Verifica se qualquer um dos dois campos está vazio */
-    alert('Por favor, preencha o nome e a mensagem!'); /* Dispara um alerta nativo pedindo o preenchimento dos dados */
-    return; /* Interrompe a execução da função imediatamente se os campos estiverem inválidos */
-  } /* Fim do teste de validação */
+  auth.createUserWithEmailAndPassword(email, senha)
+    .catch((error) => {
+      authError.textContent = "Erro ao cadastrar: " + error.message;
+    });
+});
 
+// Ação de Sair (Logout)
+logoutBtn.addEventListener('click', () => {
+  auth.signOut();
+});
 
-  // Grava uma nova mensagem no Firestore com data e hora do servidor /* Comentário explicativo */
-  db.collection("mensagens").add({ /* Acessa a coleção "mensagens" no Firestore e adiciona um novo documento */
-    autor: nome, /* Grava o nome do usuário no campo 'autor' */
-    texto: texto, /* Grava a mensagem digitada no campo 'texto' */
-    criadoEm: firebase.firestore.FieldValue.serverTimestamp() /* Grava a marca temporal oficial gerada no servidor */
-  }); /* Fim da operação de escrita no banco */
+// 4. INSERÇÃO DE EMOJIS NO CAMPO DE MENSAGEM
+emojiBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    campoTexto.value += btn.textContent;
+    campoTexto.focus();
+  });
+});
 
+// 5. FUNÇÃO PARA ENVIAR MENSAGEM AO FIRESTORE
+function enviarMensagem() {
+  const texto = campoTexto.value.trim();
 
-  campoTexto.value = ''; /* Limpa o campo da mensagem preparando-o para uma nova digitação */
-} /* Fim da função enviarMensagem */
+  if (texto === '' || !usuarioAtual) {
+    return;
+  }
 
+  // Usa o e-mail do usuário (removendo o domínio) como nome do autor
+  const autorNome = usuarioAtual.email.split('@')[0];
 
-// 4. EVENTOS DE DISPARO /* Título do bloco de ouvintes de eventos */
-btnEnviar.addEventListener('click', enviarMensagem); /* Associa o clique do mouse no botão de envio à função enviarMensagem */
+  db.collection("mensagens").add({
+    autor: autorNome,
+    texto: texto,
+    criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+  });
 
+  campoTexto.value = '';
+}
 
-campoTexto.addEventListener('keypress', (e) => { /* Adiciona um escutador de teclas digitadas no campo de texto */
-  if (e.key === 'Enter') { /* Verifica se a tecla pressionada foi a tecla 'Enter' */
-    enviarMensagem(); /* Chama a função enviarMensagem caso o Enter seja pressionado */
-  } /* Fim do teste de tecla */
-}); /* Fim do ouvinte do evento keypress */
+// 6. EVENTOS DE DISPARO DE MENSAGEM
+btnEnviar.addEventListener('click', enviarMensagem);
 
+campoTexto.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') {
+    enviarMensagem();
+  }
+});
 
-// 5. RECEBER MENSAGENS EM TEMPO REAL NO FIRESTORE /* Título do bloco de leitura e renderização em tempo real */
-db.collection("mensagens") /* Seleciona a coleção "mensagens" do Firestore */
-  .orderBy("criadoEm", "asc") /* Ordena os documentos recuperados pelo campo 'criadoEm' em ordem ascendente (antigo ao novo) */
-  .onSnapshot((snapshot) => { /* Assina um ouvinte em tempo real que executa o callback sempre que o banco atualizar */
-    // Limpa o container para renderizar a lista atualizada /* Comentário da estratégia de re-renderização */
-    caixaMensagens.innerHTML = ''; /* Esvazia o conteúdo HTML da div chat-box antes de reinserir as mensagens */
+// 7. RECEBER MENSAGENS EM TEMPO REAL NO FIRESTORE
+let unsubscribe = null;
+function carregarMensagens() {
+  if (unsubscribe) unsubscribe(); // Evita duplicação de listeners
 
+  unsubscribe = db.collection("mensagens")
+    .orderBy("criadoEm", "asc")
+    .onSnapshot((snapshot) => {
+      caixaMensagens.innerHTML = '';
 
-    snapshot.forEach((doc) => { /* Percorre cada documento presente no snapshot recebido do banco */
-      const mensagem = doc.data(); /* Extrai o objeto de dados com os campos do documento atual */
-      if (mensagem.autor && mensagem.texto) { /* Valida se o documento possui os atributos autor e texto preenchidos */
-        const divMsg = document.createElement('div'); /* Cria dinamicamente um novo elemento HTML <div> na memória */
-        divMsg.classList.add('msg'); /* Adiciona a classe 'msg' à div recém-criada para aplicar a estilização CSS */
-        divMsg.innerHTML = `<span class="msg-user">${mensagem.autor}:</span> ${mensagem.texto}`; /* Preenche a div com o nome do autor e o texto */
-        caixaMensagens.appendChild(divMsg); /* Insere o novo elemento divMsg dentro da caixaMensagens na tela */
-      } /* Fim da verificação do documento */
-    }); /* Fim do loop forEach */
+      snapshot.forEach((doc) => {
+        const mensagem = doc.data();
+        if (mensagem.autor && mensagem.texto) {
+          const divMsg = document.createElement('div');
+          divMsg.classList.add('msg');
+          divMsg.innerHTML = `<span class="msg-user">${mensagem.autor}:</span> ${mensagem.texto}`;
+          caixaMensagens.appendChild(divMsg);
+        }
+      });
 
-
-    // Rola para o final da conversa /* Comentário orientativo */
-    caixaMensagens.scrollTop = caixaMensagens.scrollHeight; /* Ajusta a posição de rolagem vertical para o limite inferior */
-  }); /* Fim da escuta no Snapshot */
+      caixaMensagens.scrollTop = caixaMensagens.scrollHeight;
+    });
+}
